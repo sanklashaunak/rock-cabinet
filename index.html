@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rock Cabinet</title>
+<meta name="theme-color" content="#f5f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rocks">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm collector's notebook, quick to use one-handed
+   IDEA: a mineral cabinet drawer — every rock is a numbered specimen with a label
+   PICTURE: the specimen grid itself; a faceted crystal cluster for empty states
+   COLOUR and TYPE: chalk / basalt ground, slate text, amethyst accent; Fraunces labels + Inter
+   LAYOUT: one phone column, bottom tab bar, bottom sheet for each specimen */
+:root{color-scheme:light dark;
+--bg:light-dark(#f5f5f2,#121316);--card:light-dark(#fff,#1c1e22);--ink:light-dark(#1b1c1f,#ecebe8);--mute:light-dark(#5f626a,#9c9ea5);
+--line:light-dark(#e1e0db,#2e3137);--acc:light-dark(#5b3fb5,#b9a3f5);--on-acc:light-dark(#fff,#17121f);
+--chip:light-dark(#eee9f9,#2a2438);--chip-ink:light-dark(#3f2b85,#dacdff);--bad:light-dark(#b42318,#ff8f85);--shade:light-dark(rgba(20,18,30,.45),rgba(0,0,0,.62))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button,label.btn{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 12px) max(4vw,16px) 12px;border-bottom:1px solid var(--line)}
+.topin{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top h1{font-size:26px;flex:1}
+.top small{display:block;font:500 13px/1.3 Inter,sans-serif;color:var(--mute);margin-top:3px}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none;padding:0}
+.iconbtn svg{width:22px;height:22px}
+main{max-width:1100px;margin:0 auto;padding:18px max(4vw,16px) calc(104px + env(safe-area-inset-bottom))}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px;white-space:nowrap}
+.btn svg{width:20px;height:20px;flex:none}
+.btn.pri{background:var(--acc);color:var(--on-acc);border-color:transparent}
+.btn.danger{background:var(--bad);color:var(--card);border-color:transparent}
+.btn.bad{color:var(--bad)}
+.btn[disabled]{opacity:.6}
+.wide{width:100%;min-height:52px;font-size:16px}
+input[type=text],input[type=search]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+input::placeholder{color:var(--mute)}
+.row{display:flex;gap:8px}
+.mute{color:var(--mute)}
+/* add form */
+.formhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.formhead h2{font-size:30px}
+.form{max-width:620px;margin-top:20px}
+.photo{position:relative;aspect-ratio:4/3;border-radius:18px;background:var(--card);border:1.5px dashed var(--line);overflow:hidden;display:grid;place-items:center}
+.photo.has{border-style:solid}
+.photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph{display:grid;justify-items:center;gap:14px;padding:18px;text-align:center}
+.ph p{margin:0;color:var(--mute);font-size:15px}
+.pbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pover{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.pover .btn{background:rgba(18,18,22,.72);color:#fff;border-color:transparent;backdrop-filter:blur(6px)}
+.gem{width:150px;height:auto}
+.field{display:grid;gap:6px;margin-top:20px}
+.field>label,.field>.lbl{font-weight:600;font-size:15px}
+.err{color:var(--bad);font-size:14px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;background:var(--chip);color:var(--chip-ink);border-radius:999px;padding:3px 11px;font-size:14px;font-weight:500;max-width:100%;line-height:1.35}
+.chip>span{overflow-wrap:anywhere}
+.echip{padding:2px 2px 2px 13px;gap:0}
+.echip button{border:0;background:none;width:38px;height:38px;display:grid;place-items:center;color:inherit;border-radius:50%;padding:0}
+.echip svg{width:17px;height:17px}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.formacts{display:grid;gap:10px;margin-top:26px}
+/* list */
+.lhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.lhead h2{font-size:30px}
+.tools{display:flex;gap:8px;align-items:center}
+.search{position:relative;flex:1}
+.search svg{position:absolute;left:13px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.search input{padding-left:42px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:3px;flex:none}
+.seg button{width:40px;height:40px;border:0;border-radius:9px;background:none;display:grid;place-items:center;color:var(--mute);padding:0}
+.seg button[aria-pressed=true]{background:var(--chip);color:var(--chip-ink)}
+.seg svg{width:20px;height:20px}
+.fwrap{margin:14px 0 6px}
+.fwrap .lbl{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:6px;display:block}
+.fchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.fchip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;white-space:nowrap}
+.fchip[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:transparent}
+.fchip b{font-weight:500;opacity:.65;margin-left:6px;font-variant-numeric:tabular-nums}
+.count{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px;font-size:14px;color:var(--mute);margin-bottom:8px}
+.linkbtn{border:0;background:none;color:var(--acc);font-weight:600;font-size:14px;min-height:40px;padding:0 4px}
+.note{background:var(--chip);color:var(--chip-ink);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:12px}
+.list{display:grid;gap:10px}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .15s}
+.card:active{transform:scale(.985)}
+.card .img{aspect-ratio:1;background:var(--chip);display:grid;place-items:center;overflow:hidden}
+.card .img img{width:100%;height:100%;object-fit:cover;display:block}
+.card .img .gem{width:60%}
+.lab{padding:10px 12px 13px;display:grid;gap:6px;align-content:start}
+.no{font-size:12px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.nm{font:600 18px/1.2 Fraunces,Georgia,serif;overflow-wrap:anywhere}
+.sm .chip{font-size:13px;padding:2px 9px}
+.more,.none{font-size:13px;color:var(--mute)}
+.star{position:absolute;top:6px;right:6px;width:42px;height:42px;border-radius:50%;border:0;background:rgba(15,15,20,.45);color:#fff;display:grid;place-items:center;padding:0}
+.star svg{width:22px;height:22px}
+.star.on{color:#ffcf5c}
+.list .card{flex-direction:row}
+.list .card .img{width:104px;aspect-ratio:auto;flex:none;min-height:104px}
+.list .lab{padding-right:56px;flex:1}
+.list .star{background:var(--chip);color:var(--chip-ink)}
+.list .star.on{color:#c98a12}
+.empty{display:grid;justify-items:center;text-align:center;gap:12px;padding:44px 16px}
+.empty h3{font-size:22px}.empty p{margin:0;color:var(--mute);max-width:34ch}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+.tabs button{border:0;background:none;padding:8px 4px 9px;display:grid;justify-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--mute);min-height:60px}
+.tabs button[aria-current=true]{color:var(--acc)}
+.tabs svg{width:24px;height:24px}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:20;display:none;align-items:flex-end;justify-content:center;background:var(--shade)}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:100%;max-width:640px;max-height:94vh;max-height:94dvh;overflow:auto;border-radius:22px 22px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none}.card{transition:none}}
+.hero{position:relative;background:#0e0f12;display:grid;place-items:center;min-height:200px}
+.hero img{display:block;width:100%;max-height:56vh;object-fit:contain}
+.hero .gem{margin:30px}
+.hero .iconbtn{position:absolute;top:10px;right:10px;background:rgba(15,15,20,.6);color:#fff;border-color:transparent}
+.sbody{padding:18px max(4vw,18px) 0}
+.sbody h2{font-size:32px;margin:4px 0 14px;overflow-wrap:anywhere}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{flex:1 1 auto}
+.sbody h3{font-size:20px;margin:26px 0 10px;display:flex;align-items:baseline;gap:8px}
+.sbody h3 span{font:500 14px Inter,sans-serif;color:var(--mute)}
+.plist{list-style:none;margin:0 0 12px;padding:0;border-top:1px solid var(--line)}
+.plist li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:6px 0;min-height:56px}
+.plist li>span{flex:1;font-size:16px;overflow-wrap:anywhere}
+.plist .iconbtn{width:42px;height:42px;border:0;background:none;color:var(--mute)}
+.plist .none{color:var(--mute);font-size:15px}
+/* dialog + toast */
+.dlg{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:var(--shade);padding:20px}
+.dlg.on{display:grid}
+.dbox{background:var(--bg);border-radius:18px;padding:22px 20px 18px;width:100%;max-width:440px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.dbox h2{font-size:24px;margin-bottom:8px}
+.dbox p{margin:0 0 14px;color:var(--mute)}
+.dbox input{margin-bottom:14px}
+.dacts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.bk{display:grid;gap:18px;margin:6px 0 14px}
+.bk>div{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.bk b{display:block;margin-bottom:4px}
+.bk p{font-size:14px;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:40;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);font-size:15px;min-height:48px;transition:.2s}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast span{padding:6px 10px 6px 0}
+.toast button{border:0;background:none;color:var(--acc);font-weight:700;min-height:40px;padding:0 12px;border-radius:10px}
+:root .toast button{color:light-dark(#cbb8ff,#5b3fb5)}
+@media(min-width:900px){.formwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;max-width:none}.form{max-width:none;margin-top:0}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+  <div style="flex:1"><h1>Rock Cabinet</h1><small id="sub">Opening your cabinet…</small></div>
+  <button class="iconbtn" id="bkBtn" aria-label="Backup and restore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v13H4zM3 4h18v3H3zM10 11h4"/></svg></button>
+</div></header>
+
+<main>
+  <section id="v-add" hidden>
+    <div class="formhead"><h2 id="addTitle">Add a rock or crystal</h2></div>
+    <div class="formwrap">
+      <div>
+        <div class="photo" id="photo"></div>
+        <input type="file" id="inCam" class="vh" accept="image/*" capture="environment" tabindex="-1">
+        <input type="file" id="inGal" class="vh" accept="image/*" tabindex="-1">
+      </div>
+      <div class="form">
+        <div class="field" style="margin-top:0">
+          <label for="aName">Name</label>
+          <input type="text" id="aName" maxlength="80" placeholder="e.g. Amethyst geode" autocomplete="off" enterkeyhint="next">
+          <p class="err" id="nameErr" hidden>Give it a name before saving.</p>
+        </div>
+        <div class="field">
+          <label for="aProp">Add property</label>
+          <form class="row" id="aPropForm"><input type="text" id="aProp" maxlength="200" placeholder="e.g. Purple, Calming" autocomplete="off" enterkeyhint="done"><button class="btn pri">Add</button></form>
+          <p class="hint">Separate several with commas.</p>
+          <div class="chips" id="aChips" style="margin-top:6px"></div>
+        </div>
+        <div class="formacts">
+          <button class="btn pri wide" id="saveBtn">Save to cabinet</button>
+          <button class="btn wide" id="cancelBtn" hidden>Cancel editing</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-list" hidden>
+    <div class="lhead"><h2 id="listTitle">Collection</h2></div>
+    <div class="tools">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input type="search" id="q" placeholder="Search by name" aria-label="Search by name" autocomplete="off"></div>
+      <div class="seg" role="group" aria-label="View">
+        <button id="vGrid" aria-label="Grid view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
+        <button id="vList" aria-label="List view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="5" width="5" height="5" rx="1.2"/><rect x="4" y="14" width="5" height="5" rx="1.2"/><path d="M12 7h8M12 16h8"/></svg></button>
+      </div>
+    </div>
+    <div class="fwrap" id="fwrap"></div>
+    <div id="results"></div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Sections"><div>
+  <button data-tab="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg><span id="addTabLbl">Add</span></button>
+  <button data-tab="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5"/></svg>Collection</button>
+  <button data-tab="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/></svg>Favourites</button>
+</div></nav>
+
+<div class="sheet" id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true" aria-label="Rock details"></div></div>
+<div class="dlg" id="dlg"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const sv=(p,w=1.9)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC={
+  cam:sv('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+  img:sv('<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m20.5 15.5-5-5-9.5 9"/>'),
+  x:sv('<path d="M6 6l12 12M18 6 6 18"/>',2),
+  pen:sv('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
+  trash:sv('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/>'),
+  star:f=>`<svg viewBox="0 0 24 24" fill="${f?'currentColor':'none'}" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3.8 2.5 5.1 5.6.8-4 3.9 1 5.6-5.1-2.7-5 2.7.9-5.6-4-3.9 5.6-.8z"/></svg>`
+};
+const GEM=`<svg class="gem" viewBox="0 0 160 120" aria-hidden="true"><g fill="var(--acc)">
+<path d="M30 110 44 54 58 41 70 55 66 110Z" opacity=".45"/><path d="M58 41 70 55 66 110 58 110Z" opacity=".8"/>
+<path d="M62 110 78 27 94 12 108 31 104 110Z" opacity=".62"/><path d="M94 12 108 31 104 110 94 110Z"/>
+<path d="M100 110 112 65 124 56 135 69 130 110Z" opacity=".4"/><path d="M124 56 135 69 130 110 124 110Z" opacity=".75"/></g>
+<path d="M78 27 94 12M44 54 58 41M112 65 124 56" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
+<path d="M16 111H146" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/></svg>`;
+
+/* ---------- state ---------- */
+let rocks=[],ready=false,note='';
+let coll=null,assets=null,dl=null,mem=null,idb=null;
+let tab=ls.get('rc-tab','all');if(!['add','all','fav'].includes(tab))tab='all';
+let view=ls.get('rc-view','grid')==='list'?'list':'grid';
+let q='';const sel=new Set();
+let draft=blank(),openId=null;
+const urls=new Map();
+function blank(){return{id:null,name:'',props:[],blob:null,preview:null}}
+const cloud=()=>!!coll;
+const clean=s=>String(s??'').replace(/\s+/g,' ').trim().slice(0,60);
+const cleanName=s=>String(s??'').replace(/\s+/g,' ').trim().slice(0,80);
+const newId=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fmtNo=n=>'No. '+String(n).padStart(3,'0');
+const fmtDate=t=>t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
+function norm(id,d,local){
+  if(!d||typeof d!=='object')return null;
+  let photo=null;
+  if(local){if(d.photo instanceof Blob)photo=d.photo}
+  else if(typeof d.photo==='string'&&/^[A-Za-z0-9_-]{6,80}$/.test(d.photo))photo=d.photo;
+  const props=[];if(Array.isArray(d.props))for(const p of d.props){const c=clean(p);if(c&&!props.some(x=>x.toLowerCase()===c.toLowerCase()))props.push(c)}
+  return{id:String(id),name:cleanName(d.name)||'Unnamed',props,fav:!!d.fav,created:+d.created||0,updated:+d.updated||0,photo};
+}
+function photoURL(r){
+  if(!r||!r.photo)return null;
+  if(typeof r.photo==='string')return '/_blob/'+r.photo;
+  let c=urls.get(r.id);
+  if(!c||c.blob!==r.photo){if(c)URL.revokeObjectURL(c.url);c={blob:r.photo,url:URL.createObjectURL(r.photo)};urls.set(r.id,c)}
+  return c.url;
+}
+function numbers(){const m=new Map();[...rocks].sort((a,b)=>a.created-b.created||a.id.localeCompare(b.id)).forEach((r,i)=>m.set(r.id,i+1));return m}
+
+/* ---------- storage: synced (db + assets) or this browser (IndexedDB) ---------- */
+function idbReq(r){return new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function openIdb(){const r=indexedDB.open('rock-cabinet',1);r.onupgradeneeded=()=>r.result.createObjectStore('rocks',{keyPath:'id'});return idbReq(r)}
+const os=m=>idb.transaction('rocks',m).objectStore('rocks');
+async function localAll(){if(idb)return idbReq(os('readonly').getAll());return [...mem.values()]}
+async function reloadLocal(){rocks=(await localAll()).map(d=>norm(d.id,d,true)).filter(Boolean);renderAll()}
+const store={
+  async put(id,rec){if(cloud())return coll.doc(id).set(rec);const o={id,...rec};if(idb)await idbReq(os('readwrite').put(o));else mem.set(id,o);await reloadLocal()},
+  async patch(id,p){if(cloud())return coll.doc(id).update(p);const r=rocks.find(x=>x.id===id);if(r)await store.put(id,{...strip(r),...p})},
+  async del(id){if(cloud())return coll.doc(id).delete();if(idb)await idbReq(os('readwrite').delete(id));else mem.delete(id);await reloadLocal()},
+  async savePhoto(b){if(cloud()){const u=await assets.upload(b,{type:/^image\/(jpeg|png|webp|gif)$/.test(b.type)?b.type:'image/jpeg'});return u.id}return b},
+  dropPhoto(p){if(cloud()&&typeof p==='string')assets.delete(p).catch(()=>{})}
+};
+function strip(r){return{name:r.name,props:[...r.props],fav:!!r.fav,created:r.created,updated:r.updated,photo:r.photo??null}}
+function errMsg(e){const c=e&&e.code;
+  if(c==='quota_exceeded'||c==='quota_or_state')return'Storage is full. Delete a few rocks or photos and try again.';
+  if(c==='too_large')return'That photo is too large. Try a smaller one.';
+  if(c==='unsupported_type')return'That photo type isn’t supported. Try a JPG or PNG.';
+  if(e&&e.name==='QuotaExceededError')return'This browser is out of space for photos.';
+  return'Couldn’t save. Check your connection and try again.'}
+
+async function init(){
+  renderAll();
+  let d=null,a=null,u=null;
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+  let uid=null;try{if(d&&a&&u)uid=await u.id()}catch(e){}
+  if(uid){try{coll=d.collection('data/users/'+uid);assets=a;startCloud();return}catch(e){coll=null}}
+  try{idb=await openIdb()}catch(e){idb=null;mem=new Map();note='This browser can’t store data, so rocks will disappear when you close the app. Download a backup to keep them.'}
+  ready=true;await reloadLocal();
+}
+function startCloud(){
+  let first=true;
+  const t=setTimeout(()=>{note=ready?'Your collection may be out of date — still reconnecting.':'Still connecting to your saved collection…';renderAll()},10000);
+  coll.onSnapshot(s=>{
+    if(!s.metadata.fromCache){clearTimeout(t);note=''}
+    rocks=s.docs.map(x=>norm(x.id,x.data(),false)).filter(Boolean);ready=true;
+    if(first){first=false}
+    renderAll();
+  },e=>{clearTimeout(t);ready=true;note=e&&e.code==='revoked'?'Access to your saved collection ended. Reopen the app to reconnect.':'Couldn’t reach your saved collection. Check your connection and reopen the app.';renderAll()});
+}
+
+/* ---------- rendering ---------- */
+function renderAll(){renderHeader();renderTabs();if(tab==='add')renderAdd();else renderList();if(openId)renderSheet()}
+function renderHeader(){
+  const n=rocks.length;
+  $('#sub').textContent=!ready?'Opening your cabinet…':`${n} ${n===1?'piece':'pieces'} · ${cloud()?'synced to your Claude account':'saved on this device'}`;
+}
+function renderTabs(){
+  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-current',String(b.dataset.tab===tab));
+  $('#addTabLbl').textContent=draft.id?'Edit':'Add';
+  $('#v-add').hidden=tab!=='add';$('#v-list').hidden=tab==='add';
+}
+function setTab(t){tab=t;ls.set('rc-tab',t);renderTabs();window.scrollTo(0,0);tab==='add'?renderAdd():renderList()}
+
+function renderAdd(){
+  const editing=draft.id?rocks.find(r=>r.id===draft.id):null;
+  if(draft.id&&!editing&&ready){draft=blank()}
+  $('#addTitle').textContent=draft.id?'Edit '+(editing?editing.name:'rock'):'Add a rock or crystal';
+  $('#cancelBtn').hidden=!draft.id;
+  $('#saveBtn').textContent=draft.id?'Save changes':'Save to cabinet';
+  if(document.activeElement!==$('#aName'))$('#aName').value=draft.name;
+  renderAddPhoto(editing);renderAddChips();
+}
+function renderAddPhoto(editing){
+  const src=draft.preview||(editing?photoURL(editing):null),box=$('#photo');
+  box.classList.toggle('has',!!src);
+  box.innerHTML=src?`<img src="${esc(src)}" alt="Photo of this rock"><div class="pover"><label class="btn" for="inCam">${IC.cam}Retake</label><label class="btn" for="inGal">${IC.img}Replace</label></div>`
+   :`<div class="ph">${GEM}<p>Add a photo of your rock or crystal</p><div class="pbtns"><label class="btn pri" for="inCam">${IC.cam}Take photo</label><label class="btn" for="inGal">${IC.img}Upload</label></div></div>`;
+}
+function renderAddChips(){
+  $('#aChips').innerHTML=draft.props.map((p,i)=>`<span class="chip echip"><span>${esc(p)}</span><button type="button" data-dpe="${i}" aria-label="Edit ${esc(p)}">${IC.pen}</button><button type="button" data-dpd="${i}" aria-label="Remove ${esc(p)}">${IC.x}</button></span>`).join('')||'<span class="hint">No properties yet — colour, hardness, where you found it, what it means to you…</span>';
+}
+
+function renderList(){
+  $('#listTitle').textContent=tab==='fav'?'Favourites':'Collection';
+  for(const b of [$('#vGrid'),$('#vList')])b.setAttribute('aria-pressed',String((b.id==='vGrid')===(view==='grid')));
+  const base=tab==='fav'?rocks.filter(r=>r.fav):rocks;
+  const idx=new Map();
+  for(const r of base)for(const p of r.props){const k=p.toLowerCase();if(!idx.has(k))idx.set(k,{label:p,n:0});idx.get(k).n++}
+  for(const k of [...sel])if(!idx.has(k))sel.delete(k);
+  const keys=[...idx.keys()].sort((a,b)=>idx.get(a).label.localeCompare(idx.get(b).label));
+  $('#fwrap').innerHTML=keys.length?`<span class="lbl">Filter by property${sel.size>1?' — showing rocks with all selected':''}</span><div class="fchips">${keys.map(k=>`<button class="fchip" data-f="${esc(k)}" aria-pressed="${sel.has(k)}">${esc(idx.get(k).label)}<b>${idx.get(k).n}</b></button>`).join('')}</div>`:'';
+  const qq=q.trim().toLowerCase();
+  const shown=base.filter(r=>(!qq||r.name.toLowerCase().includes(qq))&&[...sel].every(k=>r.props.some(p=>p.toLowerCase()===k))).sort((a,b)=>b.created-a.created);
+  const filtered=!!qq||sel.size>0,nums=numbers();
+  let h=note?`<div class="note">${esc(note)}</div>`:'';
+  if(!ready)h+=`<div class="empty">${GEM}<p>Opening your cabinet…</p></div>`;
+  else if(!base.length)h+=tab==='fav'
+    ?`<div class="empty">${GEM}<h3>No favourites yet</h3><p>Tap the star on any rock to pin it here.</p></div>`
+    :`<div class="empty">${GEM}<h3>Your cabinet is empty</h3><p>Photograph your first rock or crystal and give it a name.</p><button class="btn pri" data-tab="add">Add your first rock</button></div>`;
+  else{
+    h+=`<div class="count"><span>${filtered?`${shown.length} of ${base.length}`:`${base.length} ${base.length===1?'piece':'pieces'}`}</span>${filtered?'<button class="linkbtn" id="clr">Clear search & filters</button>':''}</div>`;
+    h+=shown.length?`<div class="${view}">${shown.map(r=>card(r,nums.get(r.id))).join('')}</div>`
+      :`<div class="empty"><h3>No rocks match</h3><p>Try a different name or fewer properties.</p></div>`;
+  }
+  $('#results').innerHTML=h;
+}
+function card(r,no){
+  const u=photoURL(r),lim=view==='grid'?4:99,ps=r.props;
+  return `<div class="card" role="button" tabindex="0" data-open="${esc(r.id)}" aria-label="${esc(r.name)}">
+  <div class="img">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:GEM}</div>
+  <div class="lab"><span class="no">${fmtNo(no)}</span><span class="nm">${esc(r.name)}</span>
+  ${ps.length?`<div class="chips sm">${ps.slice(0,lim).map(p=>`<span class="chip"><span>${esc(p)}</span></span>`).join('')}${ps.length>lim?`<span class="more">+${ps.length-lim} more</span>`:''}</div>`:'<span class="none">No properties yet</span>'}</div>
+  <button class="star${r.fav?' on':''}" data-fav="${esc(r.id)}" aria-pressed="${r.fav}" aria-label="${r.fav?'Remove from favourites':'Add to favourites'}">${IC.star(r.fav)}</button></div>`;
+}
+
+/* ---------- detail sheet ---------- */
+function openSheet(id){openId=id;$('#sheet').classList.add('on');document.body.style.overflow='hidden';renderSheet(true)}
+function closeSheet(){openId=null;$('#sheet').classList.remove('on');$('#panel').innerHTML='';document.body.style.overflow=''}
+function renderSheet(fresh){
+  const r=rocks.find(x=>x.id===openId);if(!r){closeSheet();return}
+  const inp=$('#sProp'),keep=inp?inp.value:'',foc=inp&&document.activeElement===inp;
+  const u=photoURL(r),no=numbers().get(r.id);
+  $('#panel').innerHTML=`<div class="hero">${u?`<img src="${esc(u)}" alt="Photo of ${esc(r.name)}">`:GEM}<button class="iconbtn" data-close aria-label="Close">${IC.x}</button></div>
+  <div class="sbody"><span class="no">${fmtNo(no)} · added ${esc(fmtDate(r.created))}</span><h2>${esc(r.name)}</h2>
+  <div class="acts"><button class="btn" data-fav="${esc(r.id)}" aria-pressed="${r.fav}">${IC.star(r.fav)}${r.fav?'Favourite':'Add to favourites'}</button>
+  <button class="btn" data-edit="${esc(r.id)}">${IC.pen}Edit</button><button class="btn bad" data-del="${esc(r.id)}">${IC.trash}Delete</button></div>
+  <h3>Properties <span>${r.props.length}</span></h3>
+  <ul class="plist">${r.props.map((p,i)=>`<li><span>${esc(p)}</span><button class="iconbtn" data-pe="${i}" aria-label="Edit ${esc(p)}">${IC.pen}</button><button class="iconbtn" data-pd="${i}" aria-label="Delete ${esc(p)}">${IC.trash}</button></li>`).join('')||'<li class="none">No properties yet. Add one below.</li>'}</ul>
+  <form class="row" id="sForm"><input type="text" id="sProp" maxlength="200" placeholder="Add property, e.g. Purple" aria-label="Add property" autocomplete="off" enterkeyhint="done"><button class="btn pri">Add</button></form></div>`;
+  const ni=$('#sProp');ni.value=keep;if(foc)ni.focus();
+  if(fresh)$('#panel').scrollTop=0;
+}
+
+/* ---------- dialogs + toast ---------- */
+function dialog({title,msg='',ok='OK',danger=false,input=null}){
+  return new Promise(res=>{
+    const d=$('#dlg');
+    d.innerHTML=`<form class="dbox" role="dialog" aria-modal="true" aria-labelledby="dT"><h2 id="dT"></h2>${msg?'<p id="dM"></p>':''}${input!==null?'<input type="text" id="dI" maxlength="60" autocomplete="off" aria-labelledby="dT">':''}<div class="dacts"><button type="button" class="btn" id="dX">Cancel</button><button class="btn ${danger?'danger':'pri'}" id="dO"></button></div></form>`;
+    $('#dT').textContent=title;if(msg)$('#dM').textContent=msg;$('#dO').textContent=ok;
+    d.classList.add('on');
+    const fin=v=>{d.classList.remove('on');d.innerHTML='';d.onkey=null;res(v)};
+    d.onkey=()=>fin(input!==null?null:false);
+    $('#dX').onclick=d.onkey;
+    $('form',d).onsubmit=e=>{e.preventDefault();fin(input!==null?$('#dI').value:true)};
+    if(input!==null){const i=$('#dI');i.value=input;i.focus();i.select()}else $('#dO').focus();
+  });
+}
+let tst=null;
+function toast(msg,label,fn,onEnd){
+  if(tst){clearTimeout(tst.t);const e=tst.onEnd;tst=null;e&&e()}
+  const el=$('#toast');el.innerHTML='<span></span>'+(label?'<button type="button"></button>':'');
+  el.firstChild.textContent=msg;
+  if(label){const b=$('button',el);b.textContent=label;b.onclick=()=>{if(tst===me){clearTimeout(me.t);tst=null}el.classList.remove('on');fn&&fn()}}
+  el.classList.add('on');
+  const me={onEnd,t:setTimeout(()=>{if(tst===me){tst=null;el.classList.remove('on');onEnd&&onEnd()}},label?6500:3200)};tst=me;
+}
+
+/* ---------- actions ---------- */
+function splitProps(s){return String(s).split(',').map(clean).filter(Boolean)}
+function addInto(list,raw){let added=0;for(const p of splitProps(raw)){if(list.some(x=>x.toLowerCase()===p.toLowerCase())){toast('“'+p+'” is already listed');continue}list.push(p);added++}return added}
+function loadImage(b){return new Promise((res,rej)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>res({im,u});im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('decode'))};im.src=u})}
+async function shrink(file){
+  const {im,u}=await loadImage(file);
+  try{const s=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.naturalWidth*s));c.height=Math.max(1,Math.round(im.naturalHeight*s));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85));
+  }finally{URL.revokeObjectURL(u)}
+}
+async function takeFile(inp){
+  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  try{const b=await shrink(f);if(draft.preview)URL.revokeObjectURL(draft.preview);draft.blob=b;draft.preview=URL.createObjectURL(b);renderAddPhoto(draft.id?rocks.find(r=>r.id===draft.id):null)}
+  catch(e){toast('Couldn’t read that photo. Try a JPG or PNG.')}
+}
+function resetDraft(){if(draft.preview)URL.revokeObjectURL(draft.preview);draft=blank();$('#aName').value='';$('#aProp').value='';$('#nameErr').hidden=true}
+async function saveDraft(){
+  const pend=$('#aProp');if(pend.value.trim()){addInto(draft.props,pend.value);pend.value='';renderAddChips()}
+  draft.name=$('#aName').value;
+  const name=cleanName(draft.name);
+  if(!name){$('#nameErr').hidden=false;$('#aName').focus();return}
+  if(!ready){toast('Still opening your cabinet — try again in a moment.');return}
+  const btn=$('#saveBtn');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const now=Date.now(),prev=draft.id?rocks.find(r=>r.id===draft.id):null;
+    if(draft.id&&!prev){toast('That rock was deleted.');resetDraft();renderAll();return}
+    const id=draft.id||newId();
+    let photo=prev?prev.photo:null,old=null;
+    if(draft.blob){photo=await store.savePhoto(draft.blob);if(prev&&prev.photo)old=prev.photo}
+    await store.put(id,{name,props:[...draft.props],fav:!!(prev&&prev.fav),created:prev?prev.created:now,updated:now,photo:photo??null});
+    if(old)store.dropPhoto(old);
+    const wasEdit=!!draft.id;resetDraft();
+    if(wasEdit){setTab('all');openSheet(id);toast('Changes saved')}
+    else{renderAll();toast('Added '+name,'View',()=>openSheet(id))}
+  }catch(e){toast(errMsg(e))}
+  finally{btn.disabled=false;btn.textContent=draft.id?'Save changes':'Save to cabinet'}
+}
+function startEdit(id){
+  const r=rocks.find(x=>x.id===id);if(!r)return;
+  resetDraft();draft={id,name:r.name,props:[...r.props],blob:null,preview:null};
+  closeSheet();$('#aName').value=r.name;setTab('add');
+}
+async function toggleFav(id){const r=rocks.find(x=>x.id===id);if(!r)return;try{await store.patch(id,{fav:!r.fav});if(!r.fav)toast('Added to favourites')}catch(e){toast(errMsg(e))}}
+async function deleteRock(id){
+  const r=rocks.find(x=>x.id===id);if(!r)return;
+  const ok=await dialog({title:'Delete '+r.name+'?',msg:'This removes the rock, its photo and all its properties.',ok:'Delete',danger:true});
+  if(!ok)return;
+  const keep=strip(r);
+  try{closeSheet();await store.del(id)}catch(e){toast(errMsg(e));return}
+  toast('Deleted '+r.name,'Undo',async()=>{try{await store.put(id,keep);toast('Restored '+keep.name)}catch(e){toast(errMsg(e))}},()=>{if(keep.photo)store.dropPhoto(keep.photo)});
+}
+async function setProps(id,props){try{await store.patch(id,{props,updated:Date.now()})}catch(e){toast(errMsg(e));throw e}}
+async function editProp(list,i){
+  const v=await dialog({title:'Edit property',ok:'Save',input:list[i]});
+  if(v===null)return null;const c=clean(v);
+  if(!c){toast('A property can’t be empty — use delete instead.');return null}
+  if(list.some((x,j)=>j!==i&&x.toLowerCase()===c.toLowerCase())){toast('“'+c+'” is already listed');return null}
+  const n=[...list];n[i]=c;return n;
+}
+
+/* ---------- backup ---------- */
+function blobToDataURL(b){return new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej(f.error);f.readAsDataURL(b)})}
+function dataURLtoBlob(u){
+  const m=/^data:(image\/(?:jpeg|png|webp|gif))?(;base64)?,(.*)$/s.exec(String(u||''));if(!m)return null;
+  const bin=m[2]?atob(m[3]):decodeURIComponent(m[3]),a=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new Blob([a],{type:m[1]||'image/jpeg'});
+}
+function localDay(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function openBackup(){
+  const d=$('#dlg');
+  d.innerHTML=`<div class="dbox" role="dialog" aria-modal="true" aria-labelledby="bT"><h2 id="bT">Backup & restore</h2>
+  <p>${cloud()?'Your cabinet is synced to your Claude account, so it’s on every device where you open this app. A backup file is an extra copy you control.':'Your cabinet is saved on this device only. Uninstalling the app, clearing browser data or switching phones would erase it, so download a backup now and then. To move to a new phone, restore the backup file there.'}</p>
+  <div class="bk"><div><b>Download a backup</b><p>One file with every rock, photo and property.</p><button class="btn pri" id="bExp" ${rocks.length?'':'disabled'}>Download backup</button></div>
+  <div><b>Restore from a backup</b><p>Adds the rocks from a backup file. Rocks already here stay; if the same rock is in both, the backup copy replaces it.</p><label class="btn" for="bImp">Choose backup file</label><input type="file" id="bImp" class="vh" accept="application/json,.json"></div></div>
+  <p id="bMsg" aria-live="polite"></p><div class="dacts"><button class="btn" id="bX">Close</button></div></div>`;
+  d.classList.add('on');
+  const fin=()=>{d.classList.remove('on');d.innerHTML='';d.onkey=null};d.onkey=fin;
+  $('#bX').onclick=fin;$('#bExp').onclick=exportBackup;$('#bImp').onchange=e=>importBackup(e.target);
+}
+const bmsg=t=>{const m=$('#bMsg');if(m)m.textContent=t};
+async function exportBackup(){
+  const btn=$('#bExp');btn.disabled=true;
+  try{
+    const out={app:'rock-cabinet',version:1,exported:new Date().toISOString(),rocks:[]};let miss=0,i=0;
+    for(const r of rocks){
+      bmsg('Packing photos… '+(++i)+' of '+rocks.length);
+      let image=null;
+      if(r.photo){try{const b=typeof r.photo==='string'?await (await fetch('/_blob/'+r.photo)).blob():r.photo;image=await blobToDataURL(b)}catch(e){miss++}}
+      out.rocks.push({id:r.id,...strip(r),photo:undefined,image});
+    }
+    const name='rock-cabinet-backup-'+localDay()+'.json',blob=new Blob([JSON.stringify(out)],{type:'application/json'});
+    let shared=false;
+    try{const file=new File([blob],name,{type:'application/json'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|iPod/.test(navigator.userAgent)){await navigator.share({files:[file],title:'Rock Cabinet backup'});shared=true}}catch(e){if(e&&e.name==='AbortError'){bmsg('Backup cancelled.');return}}
+    if(!shared){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+    bmsg((shared?'Backup ready: ':'Backup downloaded: ')+rocks.length+' rocks'+(miss?` (${miss} photo${miss>1?'s':''} couldn’t be included)`:'')+'.');
+  }catch(e){bmsg(e&&e.code==='declined'?'Download cancelled.':e&&e.code==='host_unavailable'?'This app can’t save files here. Open it in a browser to download the backup.':'Couldn’t create the backup. Try again.')}
+  finally{if(btn.isConnected)btn.disabled=false}
+}
+async function importBackup(inp){
+  const f=inp.files&&inp.files[0];inp.value='';if(!f)return;
+  let data;try{data=JSON.parse(await f.text())}catch(e){bmsg('That file isn’t a Rock Cabinet backup.');return}
+  const list=data&&data.app==='rock-cabinet'&&Array.isArray(data.rocks)?data.rocks:null;
+  if(!list||!list.length){bmsg('That file isn’t a Rock Cabinet backup, or it’s empty.');return}
+  if(!ready){bmsg('Still opening your cabinet — try again in a moment.');return}
+  let done=0,bad=0;
+  for(const raw of list){
+    bmsg('Restoring '+(done+bad+1)+' of '+list.length+'…');
+    try{
+      const id=typeof raw.id==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(raw.id)?raw.id:newId();
+      const r=norm(id,{...raw,photo:null},true);if(!r)throw 0;
+      const b=raw.image?dataURLtoBlob(raw.image):null;
+      const photo=b?await store.savePhoto(b):null;
+      await store.put(id,{...strip(r),created:r.created||Date.now(),photo});done++;
+    }catch(e){bad++;if(e&&(e.code==='quota_exceeded'||e.code==='quota_or_state'))break}
+  }
+  bmsg('Restored '+done+' rock'+(done===1?'':'s')+(bad?`, ${bad} couldn’t be restored.`:'.'));
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('button,[data-open]');if(!t)return;
+  const ds=t.dataset;
+  if(ds.tab){setTab(ds.tab);return}
+  if(ds.fav){e.stopPropagation();toggleFav(ds.fav);return}
+  if(ds.f){sel.has(ds.f)?sel.delete(ds.f):sel.add(ds.f);renderList();return}
+  if(t.id==='clr'){sel.clear();q='';$('#q').value='';renderList();return}
+  if(ds.open){openSheet(ds.open);return}
+  if('close' in ds){closeSheet();return}
+  if(ds.edit){startEdit(ds.edit);return}
+  if(ds.del){deleteRock(ds.del);return}
+  const r=openId&&rocks.find(x=>x.id===openId);
+  if(ds.pe&&r){const n=await editProp(r.props,+ds.pe);if(n)setProps(r.id,n).catch(()=>{});return}
+  if(ds.pd&&r){const i=+ds.pd,p=r.props[i],before=[...r.props];try{await setProps(r.id,r.props.filter((_,j)=>j!==i))}catch(x){return}
+    const rid=r.id;toast('Removed “'+p+'”','Undo',()=>{const cur=rocks.find(x=>x.id===rid);if(cur)setProps(rid,before).catch(()=>{})});return}
+  if(ds.dpe){const n=await editProp(draft.props,+ds.dpe);if(n){draft.props=n;renderAddChips()}return}
+  if(ds.dpd){draft.props.splice(+ds.dpd,1);renderAddChips();return}
+});
+document.addEventListener('keydown',e=>{
+  const c=e.target.closest&&e.target.closest('[data-open]');
+  if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSheet(c.dataset.open)}
+  if(e.key==='Escape'){const d=$('#dlg');if(d.classList.contains('on')){d.onkey&&d.onkey()}else if(openId)closeSheet()}
+});
+document.addEventListener('submit',async e=>{
+  if(e.target.id==='sForm'){e.preventDefault();const r=rocks.find(x=>x.id===openId),i=$('#sProp');if(!r||!i.value.trim())return;
+    const n=[...r.props];if(addInto(n,i.value)){i.value='';try{await setProps(r.id,n)}catch(x){}}i.focus()}
+});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg'&&e.target.onkey)e.target.onkey()});
+$('#aPropForm').addEventListener('submit',e=>{e.preventDefault();const i=$('#aProp');if(addInto(draft.props,i.value)){i.value='';renderAddChips()}i.focus()});
+$('#aName').addEventListener('input',e=>{draft.name=e.target.value;$('#nameErr').hidden=true});
+$('#aName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#aProp').focus()}});
+$('#inCam').addEventListener('change',e=>takeFile(e.target));
+$('#inGal').addEventListener('change',e=>takeFile(e.target));
+$('#saveBtn').addEventListener('click',saveDraft);
+$('#cancelBtn').addEventListener('click',()=>{const id=draft.id;resetDraft();setTab('all');if(id)openSheet(id)});
+$('#q').addEventListener('input',e=>{q=e.target.value;renderList()});
+$('#vGrid').addEventListener('click',()=>{view='grid';ls.set('rc-view',view);renderList()});
+$('#vList').addEventListener('click',()=>{view='list';ls.set('rc-view',view);renderList()});
+$('#bkBtn').addEventListener('click',openBackup);
+
+init();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
